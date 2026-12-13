@@ -103,7 +103,7 @@
           if (['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)) return;
           event.preventDefault();
         }
-        this.keys[key] = true;
+        this.setInput(key,true);
         if(!event.repeat&&!this.events.isBlocked?.()){
           if(key==='q'&&!this.seating&&!this.tabletRead)this.events.onInteract?.();
           if(key==='e')this.usePhysical();
@@ -111,7 +111,7 @@
         }
       });
       document.addEventListener('keyup', event => {
-        this.keys[event.key.toLowerCase()] = false;
+        this.setInput(event.key.toLowerCase(),false);
       });
       canvas.addEventListener('pointerdown', event => {
         if (cameraPointer !== null || (event.pointerType === 'mouse' && event.button !== 0)) return;
@@ -133,6 +133,7 @@
       }
       const resetInput = () => {
         this.keys = {};
+        this.reportVehicleMotor();
         this.setJoystick(0,0);
         cameraPointer = null;
       };
@@ -146,7 +147,7 @@
     }
     resize(){const scale=this.low?.68:1;const dpr=Math.min(devicePixelRatio||1,1.3)*scale;const w=Math.max(2,Math.floor(this.canvas.clientWidth*dpr)),h=Math.max(2,Math.floor(this.canvas.clientHeight*dpr));if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;this.gl.viewport(0,0,w,h)}}
     setEco(val){this.low=!!val;this.resize()}
-    setInput(key,val){this.keys[key]=val}
+    setInput(key,val){this.keys[key]=val;if(key==='c')this.reportVehicleMotor();}
     canUseJoystick(){
       return !this.paused&&!this.events.isBlocked?.()&&!this.seating&&!this.workerTalk&&
         !(this.tabletRead&&this.vehicleSeat?.phase!=='driving')&&!(this.vehicleSeat&&this.vehicleSeat.phase!=='driving');
@@ -207,14 +208,23 @@
         if(this.vehicleSeat.phase!=='driving')return false;
         v.speed=0;this.keys={};
         const side=[this.vehicleSeat.side,-this.vehicleSeat.side].find(s=>{const p=this.vehicleSide(s);return this.canMove(p.x,p.z);});
-        if(!side){this.events.onNotice?.('Os dois lados estão bloqueados. Estacione com espaço ao lado para sair.');return false;}
-        Object.assign(this.vehicleSeat,{phase:'alighting',elapsed:0,side});return true;
+        if(!side){this.reportVehicleMotor();this.events.onNotice?.('Os dois lados estão bloqueados. Estacione com espaço ao lado para sair.');return false;}
+        Object.assign(this.vehicleSeat,{phase:'alighting',elapsed:0,side});this.reportVehicleMotor();return true;
       }
       for(const side of [-1,1].sort((a,b)=>{const x=this.vehicleSide(a),y=this.vehicleSide(b);return Math.hypot(x.x-this.player.x,x.z-this.player.z)-Math.hypot(y.x-this.player.x,y.z-this.player.z);})){
         const target=this.vehicleSide(side);if(!this.canMove(target.x,target.z))continue;const path=this.vehicleRoute(target);if(!path)continue;
-        v.speed=0;this.vehicleSeat={phase:'approaching',side,path,pathIndex:0,moving:false,blend:0,progress:0,stepLift:0,grip:0,offsetZ:side*1.08};this.keys={};return true;
+        v.speed=0;this.vehicleSeat={phase:'approaching',side,path,pathIndex:0,moving:false,blend:0,progress:0,stepLift:0,grip:0,offsetZ:side*1.08};this.keys={};this.reportVehicleMotor();return true;
       }
       this.events.onNotice?.('A entrada está bloqueada. Aproxime-se de um lado livre.');return false;
+    }
+    reportVehicleMotor(){
+      if(!this.events.onVehicleMotor)return;
+      const running=this.vehicleSeat?.phase==='driving',speed=running?this.forklift.speed:0;
+      const horn=running&&!this.paused&&!this.events.isBlocked?.()&&!!this.keys.c;
+      const maxSpeed=speed<0?forkliftAPI.speeds.reverse:forkliftAPI.speeds.forward,old=this.vehicleAudio;
+      if(!old||old.running!==running||old.speed!==speed||old.maxSpeed!==maxSpeed||old.horn!==horn){
+        this.vehicleAudio={running,speed,maxSpeed,horn};this.events.onVehicleMotor({...this.vehicleAudio});
+      }
     }
     updateVehicle(dt){
       const seat=this.vehicleSeat,v=this.forklift;if(!seat||!v)return;
@@ -230,6 +240,7 @@
         const p=forkliftAPI.point(v,forkliftAPI.seatX,seat.offsetZ);Object.assign(this.player,p);this.player.dir=seat.phase==='boarding'?turn(seat.turnStart,Math.PI/2+v.angle,ease(t/.12)):Math.PI/2+v.angle;
         if(t===1){if(seat.phase==='boarding'){seat.phase='driving';this.yaw=-(Math.PI/2+v.angle);}else this.vehicleSeat=null;this.keys={};}
       }
+      this.reportVehicleMotor();
     }
     workerContact(){
       const p=this.player,gap=box=>Math.hypot(Math.max(Math.abs(p.x-box.x)-box.hx,0),Math.max(Math.abs(p.z-box.z)-box.hz,0));
@@ -339,9 +350,22 @@
       this.seating={chair,phase:'aligning',elapsed:0,blend:0,start,path,pathIndex:0,approach:path.map(p=>({...p}))};
       this.walking=false;return true;
     }
+    reportDoorMotion(id,door,previous,x,z){
+      if(!door)return;
+      const complete=Math.abs(door.target-door.open)<.000001;
+      const direction=!complete&&Math.abs(door.open-previous)>.000001?Math.sign(door.open-previous):0;
+      if(direction!==(door.motion||0)){
+        door.motion=direction;
+        this.events.onDoorMotion?.({id,direction,x,z,blocked:!!door.blocked,complete});
+      }
+    }
+    pauseDoorMotion(){
+      this.reportDoorMotion('glass',this.door,this.door?.open,.12,0);
+      this.reportDoorMotion('shutter',this.shutter,this.shutter?.open,warehouse?.layout.gateX||16.6,0);
+    }
     updateFurniture(dt){
       if(warehouse&&this.shutter){
-        const gate=this.shutter,p=this.player,layout=warehouse.layout;
+        const gate=this.shutter,p=this.player,layout=warehouse.layout,previous=gate.open;
         const next=gate.open+Math.sign(gate.target-gate.open)*Math.min(Math.abs(gate.target-gate.open),dt*.40);
         const occupied=Math.abs(p.x-layout.gateX)<.09+PLAYER_RADIUS+.16&&Math.abs(p.z)<layout.gateHalfWidth+PLAYER_RADIUS+.12;
         const vehicleOccupied=this.forklift&&forkliftAPI.overlapsBox(this.forklift,{x:layout.gateX,z:0,hx:.15,hz:layout.gateHalfWidth});
@@ -349,9 +373,11 @@
         if(unsafe){if(!gate.blocked)this.events.onNotice?.('Passagem ocupada: fechamento pausado. Saia do vão para a porta fechar.');}
         else gate.open=next;
         gate.blocked=unsafe;
+        this.reportDoorMotion('shutter',gate,previous,layout.gateX,0);
       }
       const door=this.door;
       if(door){
+        const previous=door.open;
         const next=door.open+Math.sign(door.target-door.open)*Math.min(Math.abs(door.target-door.open),dt*1.05);
         const p=this.player;
         // An obstruction pauses a previously requested close; proximity never
@@ -360,6 +386,7 @@
         if(unsafe){if(!door.blocked)this.events.onNotice?.('Passagem ocupada: fechamento pausado.');}
         else door.open=next;
         door.blocked=unsafe;
+        this.reportDoorMotion('glass',door,previous,.12,0);
       }
       const seat=this.seating;if(!seat)return;
       seat.elapsed+=dt;
@@ -478,7 +505,7 @@
       const distanceBefore=this.walkDistance;this.t+=dt;
       if(!this.canUseJoystick())this.setJoystick(0,0);
       if(!this.paused)this.updateWorkerTalk(dt);
-      if(!this.paused&&!this.events.isBlocked?.()){this.updateFurniture(dt);this.updateTablet(realDt);this.updateVehicle(dt);}
+      if(!this.paused&&!this.events.isBlocked?.()){this.updateFurniture(dt);this.updateTablet(realDt);this.updateVehicle(dt);}else{this.pauseDoorMotion();this.reportVehicleMotor();}
       if(this.keys.arrowleft)this.yaw+=dt*1.65;if(this.keys.arrowright)this.yaw-=dt*1.65;
       // Recompute from the current camera on every frame, even if the finger stays still.
       const yaw=this.yaw,stick=this.joystick,stickDir=stick?stick.angle-yaw:0;

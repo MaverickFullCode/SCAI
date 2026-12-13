@@ -27,7 +27,7 @@
     }
     return shuffled;
   }
-  let engine=null,near=null,toastTimer=null,speechTimer=null,speechToken=0,resetJoystick=()=>{};
+  let engine=null,near=null,toastTimer=null,speechTimer=null,speechToken=0,resetJoystick=()=>{},sound=null;
   const phoneInput=matchMedia('(any-pointer: coarse)');
   const hudPanels=[['missionCard','missionToggle'],['quickbar','workToggle']];
   let phoneUi=false,activeHudPanel=null;
@@ -232,7 +232,9 @@
     if(physical&&engine.seating?.phase==='aligning')physical={...physical,label:'Posicionando…',hint:'Aguarde o auditor se posicionar para sentar.',disabled:true};
     if(physical&&engine.seating?.phase==='leaving')physical={...physical,label:'Saindo…',hint:'Aguarde o auditor se afastar da cadeira.',disabled:true};
     $('#actionBtn').disabled=!!(engine.seating||engine.tabletRead||engine.workerTalk||engine.vehicleSeat);$('#reportBtn').disabled=!!(engine.seating||engine.tabletRead||engine.workerTalk||engine.vehicleSeat);
-    $('#runBtn').disabled=blocked||!!(engine.seating||engine.tabletRead||engine.workerTalk||engine.vehicleSeat);$('#runBtn').setAttribute('aria-pressed',String(!!engine.keys.c));
+    const driving=engine.vehicleSeat?.phase==='driving',cButton=$('#runBtn');
+    cButton.disabled=blocked||!!(engine.seating||engine.workerTalk)||!!(engine.vehicleSeat&&!driving)||!!(engine.tabletRead&&!driving);
+    cButton.setAttribute('aria-pressed',String(!!engine.keys.c));cButton.setAttribute('aria-label',driving?'Buzinar enquanto pressionado (C)':'Correr enquanto pressionado (C)');cButton.title=driving?'Segure para buzinar (C)':'Segure para correr (C)';
     $('#tabletBtn').disabled=blocked||!!engine.tabletRead||!!engine.workerTalk||!!(engine.vehicleSeat&&engine.vehicleSeat.phase!=='driving')||!!(engine.seating&&engine.seating.phase!=='seated');
     if(physical&&engine.tabletRead&&engine.vehicleSeat?.phase!=='driving')physical={...physical,disabled:true};
     $('#action').classList.toggle('visible',!blocked&&!engine.seating&&!engine.workerTalk&&!engine.vehicleSeat&&!!near&&near.dist<=2.85);
@@ -243,7 +245,7 @@
       $('#physicalBtn').textContent=physical.label;$('#physicalBtn').disabled=!!physical.disabled;
       $('#physicalBtn').setAttribute('aria-label',`${physical.label}: ${physical.title}`);
     }
-    const help=$('#controlHelp');if(!help.dataset.footText)help.dataset.footText=help.innerHTML;const mode=engine.vehicleSeat?'vehicle':'foot';if(help.dataset.mode!==mode){help.dataset.mode=mode;help.innerHTML=mode==='vehicle'?'W / S ou controle circular: frente e ré · A / D ou laterais: virar · setas curvas: câmera · F: tablet · E: sair':help.dataset.footText;}
+    const help=$('#controlHelp');if(!help.dataset.footText)help.dataset.footText=help.innerHTML;const mode=engine.vehicleSeat?'vehicle':'foot';if(help.dataset.mode!==mode){help.dataset.mode=mode;help.innerHTML=mode==='vehicle'?'W / S ou controle circular: frente e ré · A / D ou laterais: virar · C: segurar para buzinar · setas curvas: câmera · F: tablet · E: sair':help.dataset.footText;}
     $('#location').textContent=engine.player.x>16.75?'● Galpão de expansão':engine.player.x>0?'● Centro de distribuição':'● Escritório de auditoria';}
   let refreshTimer=0;
   function bindTouchControls() {
@@ -323,8 +325,20 @@
       });
     }
   }
-  function boot(){bindHudPanels();try{engine=new SCAI3D.Engine($('#scene'),{isBlocked:()=>st.modal||st.dialogueOpen,isTalking:()=>st.speaking&&st.dialogueSpeaker==='manager',isWorkerTalking:()=>st.speaking&&st.dialogueSpeaker==='worker',onWorkerTalk:workerDialogue,isDialogueOpen:()=>st.dialogueOpen,onInteract:()=>{if(!st.modal&&!st.dialogueOpen&&!engine?.seating)interact(near)},onNotice:note,onFrame:(e)=>{refreshTimer++;if(refreshTimer%6===0)updateNearbyAction()}});}
+  function bindAudio(){
+    const button=$('#soundToggle');
+    sound=new SCAIAudio.Soundscape({onChange:state=>{
+      const label=state.failed?'Som indisponível · toque para tentar novamente':state.muted?'Ativar sons do jogo':'Silenciar sons do jogo';
+      button.textContent=state.muted||state.failed?'♪×':'♫';button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(!state.muted&&!state.failed));
+    }});
+    const unlock=event=>{if(event.isTrusted&&!document.hidden)void sound.unlock();};
+    document.addEventListener('pointerdown',unlock,{capture:true});document.addEventListener('keydown',unlock,{capture:true});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)void sound.suspend();else void sound.unlock();});
+    window.addEventListener('pagehide',()=>{void sound.dispose();});
+  }
+  function boot(){bindHudPanels();try{engine=new SCAI3D.Engine($('#scene'),{isBlocked:()=>st.modal||st.dialogueOpen,isTalking:()=>st.speaking&&st.dialogueSpeaker==='manager',isWorkerTalking:()=>st.speaking&&st.dialogueSpeaker==='worker',onWorkerTalk:workerDialogue,isDialogueOpen:()=>st.dialogueOpen,onInteract:()=>{if(!st.modal&&!st.dialogueOpen&&!engine?.seating)interact(near)},onDoorMotion:event=>sound?.setDoorMotion(event),onVehicleMotor:event=>sound?.setVehicleState(event),onNotice:note,onFrame:(e)=>{sound?.update(e.player.x,st.dialogueOpen,e.player,e.yaw);refreshTimer++;if(refreshTimer%6===0)updateNearbyAction()}});}
     catch(e){console.error(e);$('#fallback').hidden=false;$('#fallback').style.display='grid';return;}
+    bindAudio();
     $('#quality').onclick=()=>{engine.setEco(!engine.low);$('#quality').textContent=engine.low?'⚙ Eco ✓':'⚙ Eco';note(engine.low?'Modo econômico: imagem mais simples para jogar com mais fluidez.':'Imagem em qualidade padrão.')};
     $('#exit').onclick=()=>{if(window.parent!==window){parent.postMessage({type:'scai:exit'},'*')}else location.href='../SCAI.html'};
     // Secondary touch pointers do not generate click while the stick is held.
@@ -334,6 +348,7 @@
       button.onclick=event=>{if(event.detail===0&&!button.disabled)action();};
     };
     bindTap('#tabletBtn',()=>{engine.consultTablet();updateNearbyAction();});
+    bindTap('#soundToggle',()=>sound.toggle());
     bindTap('#actionBtn',()=>interact(near));bindTap('#physicalBtn',()=>{if(st.modal||st.dialogueOpen)return;engine.usePhysical();updateNearbyAction();});
     $('#routeBtn').onclick=()=>{closeHudPanels();guide();};$('#reportBtn').onclick=reportModal;$('#modalClose').onclick=()=>{hide();if(st.stage==='welcome')setStage('interview')};
     bindTouchControls();

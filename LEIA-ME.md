@@ -1,4 +1,4 @@
-# SCAI • Versão Alfa 0.5.2
+# SCAI • Versão Alfa 0.6
 
 Leia também [MEMORIA-DO-PROJETO.md](MEMORIA-DO-PROJETO.md) para o registro permanente da conversa de origem, metodologia e decisões visuais.
 
@@ -16,13 +16,14 @@ Veja [os personagens da Versão Alfa 0.2](docs/personagens-realistas.md), aprova
 - `assets/renderizador.js` / `assets/iluminacao.js` — renderização WebGL, iluminação, materiais e sombras do mobiliário.
 - `assets/materiais.js` — atlas de madeira, pedra, tecido, couro, papelão, alumínio, concreto e reboco, criado com ImageGen e incorporado ao pacote.
 - `assets/graficos.js` / `assets/horizonte.js` — placas, documentos, monitores, etiquetas e panorama das janelas, incorporados para execução offline.
+- `assets/audio.js` / `assets/audio/` — músicas originais, efeitos das portas e motor da empilhadeira, com transição suave e pacote offline.
 - `fases/fase01.html` — fase isolada (pode ser aberta diretamente).
 - `fases/fase01.css` / `fases/fase01.js` — interface e regras pedagógicas da fase.
 - `assets/` — imagens de apresentação e recursos do cenário tridimensional. As janelas usam um panorama distante e os objetos exploráveis usam malhas 3D.
 
 ## Controles
 
-Na Versão Alfa 0.5.2, **Q** aciona as conversas e procedimentos da missão. **E** usa cadeiras, portas, a conversa com o trabalhador e a empilhadeira. Os botões de ação também funcionam por toque. Ao sentar, o auditor fica ancorado à cadeira; pressione E novamente para levantar. A câmera continua livre. Veja [cadeiras e porta de vidro](docs/cadeiras-e-porta.md) para os controles, capturas e validação.
+Na Versão Alfa 0.6, **Q** aciona as conversas e procedimentos da missão. **E** usa cadeiras, portas, a conversa com o trabalhador e a empilhadeira. Os botões de ação também funcionam por toque. Ao sentar, o auditor fica ancorado à cadeira; pressione E novamente para levantar. A câmera continua livre. Veja [cadeiras e porta de vidro](docs/cadeiras-e-porta.md) para os controles, capturas e validação.
 
 O funcionário do galpão fica sentado atrás da mesa. Ao encostar nele ou na bancada, use **E / Conversar**: o auditor caminha até a frente, o trabalhador vira só a cabeça e fala com legenda a 30 caracteres por segundo. Ao terminar, use **Encerrar conversa** ou E para ele voltar ao documento. A conversa não altera créditos nem objetivos. Sua cadeira permanece ocupada; as oito cadeiras do escritório continuam disponíveis para o jogador.
 
@@ -93,3 +94,13 @@ A subida usa apoios independentes: um pé no degrau lateral, o outro no piso da 
 Segurar **C** enquanto se move dobra a velocidade, com passadas mais longas e rápidas sincronizadas ao deslocamento. Soltar C retorna à caminhada. No celular/tablet, dois círculos transparentes substituem as setas de movimento: oito direções relativas à câmera, velocidade proporcional à distância do centro e retorno automático ao soltar. Os botões de corrida, câmera, missão, ações físicas e F aceitam multitoque. O controle circular também permite dirigir a empilhadeira.
 
 Validação: testes focados de corrida, joystick, animação, colisões e interações; conferência WebGL no Edge com teclado e toque em computador, celular, tablet e paisagem emulados. Comandos: `node --test tests/corrida.test.cjs tests/joystick.test.cjs` e `python tests/joystick-runtime.py`.
+
+## Música, portas, motor e buzina · Alfa 0.6
+
+O escritório tem uma trilha de concentração com piano; os galpões usam música mais ritmada. Cada local mantém sua música em loop, com troca suave ao atravessar a porta. A música começa ao interagir com a fase; use **♫** no topo para silenciar ou reativar. A preferência fica salva. Funciona também offline. Veja as [faixas e a validação](docs/audio.md).
+
+A porta de vidro tem sons de deslizamento e a metálica tem sons de enrolar/desenrolar. Eles acompanham o movimento real: param por obstrução, voltam quando a porta se move e encerram ao completar a abertura ou o fechamento. O volume diminui ao se afastar. O botão **♫** controla também esses efeitos.
+
+O motor liga ao terminar a animação de entrada na empilhadeira. Parado, fica em marcha lenta; ao andar, a aceleração aumenta de volume conforme a velocidade, inclusive em ré. Parar encerra a fonte de aceleração. Começar a sair encerra os dois sons, sem deixar loops de motor mudos em segundo plano.
+
+Segure **C** enquanto dirige para buzinar; solte para parar. O botão C no celular/tablet funciona da mesma forma e continua servindo para correr quando estiver a pé.

@@ -3,6 +3,7 @@
  'use strict';
  const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
  const initial={x:12.19,z:-1.35,angle:0},shape={minX:-1.16,maxX:2.04,halfZ:.64,height:3.52},seatX=-.245;
+ const speeds={forward:10,reverse:5.2};
  const create=()=>({...initial,speed:0,steer:0,travel:0,wheelAngles:[0,0,0,0]});
  const point=(v,x,z)=>({x:v.x+Math.cos(v.angle)*x-Math.sin(v.angle)*z,z:v.z+Math.sin(v.angle)*x+Math.cos(v.angle)*z});
  const local=(v,x,z)=>({x:Math.cos(v.angle)*(x-v.x)+Math.sin(v.angle)*(z-v.z),z:-Math.sin(v.angle)*(x-v.x)+Math.cos(v.angle)*(z-v.z)});
@@ -19,7 +20,7 @@
  const wheels=[{x:-.72,z:-.4765,r:.307},{x:-.72,z:.4765,r:.307},{x:.60,z:-.4765,r:.363},{x:.60,z:.4765,r:.363}];
  const wheelSteer=(v,i)=>i<2||Math.abs(v.steer)<1e-6?0:Math.atan(1.32/(1.32/Math.tan(v.steer)-wheels[i].z));
  function move(v,dt,throttle,steering,environment){
-  const goal=throttle*(throttle<0?5.2:10.0),rate=throttle&&v.speed*throttle>=0?5.6:12;
+  const goal=throttle*(throttle<0?speeds.reverse:speeds.forward),rate=throttle&&v.speed*throttle>=0?5.6:12;
   v.speed+=clamp(goal-v.speed,-rate*dt,rate*dt);v.steer+=clamp(steering*.53-v.steer,-2.5*dt,2.5*dt);
   const distance=v.speed*dt,steps=Math.max(1,Math.ceil(Math.abs(distance)/.055));
   for(let j=0;j<steps;j++){
@@ -98,5 +99,5 @@
   for(const side of [-1,1]){mesh.bevelBox(-.16,.33,side*.54,.85,.08,.19,p.steel,.012);for(const x of [-.47,-.31,-.15,.01,.17])mesh.box(x,.372,side*.54,.018,.006,.16,p.chrome);}
   return {body:mesh,tires,helm,shadow};
  }
- window.SCAIForklift={initial,shape,seatX,create,point,local,corners,blocksPoint,overlapsBox,canPlace,wheels,wheelSteer,move,boarding,matrix,multiply,rotation,build};
+ window.SCAIForklift={initial,shape,speeds,seatX,create,point,local,corners,blocksPoint,overlapsBox,canPlace,wheels,wheelSteer,move,boarding,matrix,multiply,rotation,build};
 })();

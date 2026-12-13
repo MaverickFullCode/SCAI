@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"/>
   <meta name="theme-color" content="#102c46"/>
   <title>SCAI • Fase 01: Auditoria de Estoques</title>
-  <link rel="stylesheet" href="fase01.css?v=alfa-0.5.2"/>
+  <link rel="stylesheet" href="fase01.css?v=alfa-0.6"/>
 </head>
 <body>
   <main id="game" aria-label="Jogo tridimensional Simulador de Auditoria">
@@ -13,7 +13,7 @@
     <div id="topHud">
       <div class="brand"><span class="mark" aria-hidden="true"></span><div><b>SCAI</b><small>SIMULADOR DE AUDITORIA <em>ALPHA</em></small></div></div>
       <div class="stagebar" id="stagebar" aria-live="polite"></div>
-      <div class="rightTop"><div class="chip">✦ <span id="pointsText">8 créditos</span></div><button id="quality" class="small-btn" title="Alternar qualidade" aria-label="Alternar qualidade gráfica">⚙ Eco</button><button id="exit" class="small-btn" title="Voltar ao menu" aria-label="Voltar ao menu">⌂</button></div>
+      <div class="rightTop"><div class="chip">✦ <span id="pointsText">8 créditos</span></div><button id="soundToggle" class="small-btn" type="button" title="Silenciar sons do jogo" aria-label="Silenciar sons do jogo" aria-pressed="true">♫</button><button id="quality" class="small-btn" title="Alternar qualidade" aria-label="Alternar qualidade gráfica">⚙ Eco</button><button id="exit" class="small-btn" title="Voltar ao menu" aria-label="Voltar ao menu">⌂</button></div>
       <div id="mobilePanelButtons" role="group" aria-label="Painéis da missão">
         <button id="missionToggle" type="button" data-hud-toggle="missionCard" aria-controls="missionCard" aria-expanded="false"><span aria-hidden="true">◎</span> Missão</button>
         <button id="workToggle" type="button" data-hud-toggle="quickbar" aria-controls="quickbar" aria-expanded="false"><span aria-hidden="true">▤</span> Trabalho</button>
@@ -45,19 +45,21 @@
     <div id="modal" class="modalBackdrop" hidden><div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><button id="modalClose" class="close" aria-label="Fechar janela">×</button><div id="modalBody"></div></div></div>
     <div id="fallback" hidden>Não foi possível abrir o cenário 3D. Atualize o navegador ou ative a aceleração gráfica nas configurações dele.</div>
   </main>
-  <script src="../assets/materiais.js?v=alfa-0.5.2"></script>
-  <script src="../assets/elenco-materiais.js?v=alfa-0.5.2"></script>
-  <script src="../assets/horizonte.js?v=alfa-0.5.2"></script>
-  <script src="../assets/graficos.js?v=alfa-0.5.2"></script>
-  <script src="../assets/malha.js?v=alfa-0.5.2"></script>
-  <script src="../assets/iluminacao.js?v=alfa-0.5.2"></script>
-  <script src="../assets/galpao.js?v=alfa-0.5.2"></script>
-  <script src="../assets/empilhadeira.js?v=alfa-0.5.2"></script>
-  <script src="../assets/cenario.js?v=alfa-0.5.2"></script>
-  <script src="../assets/personagens.js?v=alfa-0.5.2"></script>
-  <script src="../assets/porta.js?v=alfa-0.5.2"></script>
-  <script src="../assets/renderizador.js?v=alfa-0.5.2"></script>
-  <script src="../engine3d.js?v=alfa-0.5.2"></script>
-  <script src="fase01.js?v=alfa-0.5.2"></script>
+  <script src="../assets/materiais.js?v=alfa-0.6"></script>
+  <script src="../assets/elenco-materiais.js?v=alfa-0.6"></script>
+  <script src="../assets/horizonte.js?v=alfa-0.6"></script>
+  <script src="../assets/graficos.js?v=alfa-0.6"></script>
+  <script src="../assets/malha.js?v=alfa-0.6"></script>
+  <script src="../assets/iluminacao.js?v=alfa-0.6"></script>
+  <script src="../assets/galpao.js?v=alfa-0.6"></script>
+  <script src="../assets/empilhadeira.js?v=alfa-0.6"></script>
+  <script src="../assets/cenario.js?v=alfa-0.6"></script>
+  <script src="../assets/personagens.js?v=alfa-0.6"></script>
+  <script src="../assets/porta.js?v=alfa-0.6"></script>
+  <script src="../assets/renderizador.js?v=alfa-0.6"></script>
+  <script src="../engine3d.js?v=alfa-0.6"></script>
+  <script src="../assets/audio/faixas.js?v=alfa-0.6"></script>
+  <script src="../assets/audio.js?v=alfa-0.6"></script>
+  <script src="fase01.js?v=alfa-0.6"></script>
 </body>
 </html>

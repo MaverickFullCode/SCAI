@@ -3,6 +3,29 @@ const c={window:{}};for(const f of ['assets/galpao.js','assets/empilhadeira.js',
 const {SCAIForklift:car,SCAI3D:{Engine},SCAIPeople:people}=c.window;
 function engine(){return Object.assign(Object.create(Engine.prototype),{canvas:{width:1365,height:864},player:{x:11.945,z:-.3,dir:0},events:{},keys:{},t:0,walkDistance:0,yaw:0,cameraScale:1,cameraNear:.12,cameraPadding:.22,forklift:car.create(),shutter:{open:1,target:1},door:{open:0,target:0}});}
 function tick(e,n){for(let i=0;i<n;i++)e.update(1/60);}
+
+test('C buzina só dirigindo, reage ao soltar sem aguardar quadro e não repete o comando ao segurar',()=>{
+ const e=engine(),signals=[];e.events.onVehicleMotor=s=>signals.push(s);e.setInput('c',true);assert.equal(signals.at(-1).horn,false);
+ e.usePhysical();e.setInput('c',true);tick(e,90);assert.equal(signals.at(-1).horn,false);tick(e,110);assert.equal(e.vehicleSeat.phase,'driving');
+ e.setInput('c',true);assert.equal(signals.at(-1).horn,true);const count=signals.length;e.setInput('c',true);assert.equal(signals.length,count);
+ e.setInput('c',false);assert.equal(signals.at(-1).horn,false);e.setInput('c',true);e.usePhysical();assert.equal(signals.at(-1).horn,false);assert.equal(e.vehicleSeat.phase,'alighting');
+});
+
+test('motor liga no fim do embarque, acompanha a velocidade real e desliga antes de avançar o desembarque',()=>{
+ const e=engine(),signals=[];e.events.onVehicleMotor=s=>signals.push({...s,phase:e.vehicleSeat?.phase});e.usePhysical();
+ let frames=0;while(e.vehicleSeat.phase!=='driving'&&frames++<350){assert.ok(signals.every(s=>!s.running));e.update(1/60);}
+ assert.equal(e.vehicleSeat.phase,'driving');assert.equal(signals.at(-1).running,true);assert.equal(signals.at(-1).speed,0);assert.equal(signals.at(-1).phase,'driving');
+ Object.assign(e.forklift,{x:40,z:-20,angle:0});e.keys.w=true;tick(e,120);assert.equal(signals.at(-1).speed,car.speeds.forward);
+ e.keys={};tick(e,90);assert.equal(signals.at(-1).speed,0);assert.equal(signals.at(-1).running,true);
+ e.keys.s=true;tick(e,120);assert.equal(signals.at(-1).speed,-car.speeds.reverse);assert.equal(signals.at(-1).maxSpeed,car.speeds.reverse);
+ e.usePhysical();assert.equal(e.vehicleSeat.phase,'alighting');assert.equal(signals.at(-1).running,false);assert.equal(signals.at(-1).phase,'alighting');tick(e,180);assert.equal(signals.at(-1).running,false);
+});
+
+test('saída bloqueada mantém motor ligado em marcha lenta e colisão informa velocidade zero',()=>{
+ const e=engine(),signals=[];e.events.onVehicleMotor=s=>signals.push(s);e.usePhysical();tick(e,200);e.forklift.speed=3;const canMove=e.canMove;e.canMove=()=>false;
+ assert.equal(e.useVehicle(),false);assert.equal(e.vehicleSeat.phase,'driving');assert.equal(signals.at(-1).running,true);assert.equal(signals.at(-1).speed,0);
+ e.canMove=canMove;Object.assign(e.forklift,{x:90,z:-20,angle:0});e.keys.w=true;tick(e,240);assert.equal(e.forklift.speed,0);assert.equal(signals.at(-1).speed,0);assert.equal(signals.at(-1).running,true);
+});
 test('E entra pelo lado mais próximo, senta e sai, preservando o estacionamento e sem colisão fantasma',()=>{
  for(const side of [-1,1]){const e=engine();e.player.z=-1.35+side*1.05;assert.equal(e.physicalAction().kind,'vehicle');assert.ok(e.usePhysical());assert.equal(e.vehicleSeat.side,side);tick(e,180);assert.equal(e.vehicleSeat.phase,'driving');assert.equal(e.vehicleSeat.blend,1);
   Object.assign(e.forklift,{x:40,z:-20,angle:.4});tick(e,1);const parked={...e.forklift};assert.ok(e.usePhysical());tick(e,180);assert.equal(e.vehicleSeat,null);assert.ok(e.canMove(e.player.x,e.player.z));assert.equal(e.canMove(12.615,-1.35),true);assert.equal(e.forklift.x,parked.x);assert.equal(e.forklift.angle,parked.angle);assert.equal(e.canMove(40,-20),false);}

@@ -51,6 +51,9 @@ button:disabled { cursor: not-allowed; }
 .small-btn { min-width: 33px; height: 33px; border: 0; border-radius: 4px; padding: 0 9px; color: #eef1f3; background: transparent; font-weight: 550; font-size: 12px; }
 .small-btn:hover, .small-btn:focus-visible { background: #38546e; }
 #exit { font-size: 20px; padding: 0 5px; }
+#soundToggle { flex:0 0 28px; width:28px; min-width:28px; padding:0; font-size:17px; color:var(--gold); white-space:nowrap; }
+#soundToggle[aria-pressed="false"] { color:var(--muted); }
+#quality { white-space:nowrap; }
 #mobilePanelButtons, .panel-close, .panel-collapse { display: none; }
 #missionCard, #quickbar { position: absolute; z-index: 3; top: calc(var(--hud-top) + 54px); padding: 12px 14px; }
 #missionCard { left: var(--screen-edge); width: min(275px, 30vw); border-left: 3px solid #d3aa6e; pointer-events: none; }
@@ -208,6 +211,9 @@ button:disabled { cursor: not-allowed; }
   .modalCard { max-height: 98%; }
 }
 @media (max-width:360px) {
+  .rightTop { gap:0; }
+  .chip { font-size:11px; padding-inline:6px; }
+  #quality { min-width:40px; padding-inline:4px; font-size:11px; }
   .move-stick { --stick-size:116px; --thumb-size:48px; }
   #touchControls .look button { width:36px; }
 }

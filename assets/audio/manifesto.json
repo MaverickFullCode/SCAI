@@ -1,0 +1,101 @@
+{
+  "escritorioMusic": {
+    "file": "escritorio-musica.mp3",
+    "duration": 48.0,
+    "sampleRate": 24000,
+    "kind": "music",
+    "bpm": 80,
+    "peak": 0.50532,
+    "rms": 0.115,
+    "bytes": 576909,
+    "sha256": "ce9d96aeac8cbc55d4a0c3c2ef83d9bc8f68b4678b40ce0a849aa39e65213c48"
+  },
+  "galpaoMusic": {
+    "file": "galpao-musica.mp3",
+    "duration": 38.4,
+    "sampleRate": 24000,
+    "kind": "music",
+    "bpm": 100,
+    "peak": 0.69435,
+    "rms": 0.115,
+    "bytes": 461709,
+    "sha256": "ad9a6d83e75a73300d0d7da4bef78208579fdf2c3ea38c4d1fd4a89590d09889"
+  },
+  "glassOpen": {
+    "file": "vidro-abrir.mp3",
+    "duration": 1.2,
+    "sampleRate": 24000,
+    "kind": "effect",
+    "bpm": null,
+    "peak": 0.42746,
+    "rms": 0.12,
+    "bytes": 15309,
+    "sha256": "8d2f7f40141d49fc69355fdfd35c27661e4ebfe15950b2fccd5fb5d9ff19b0db"
+  },
+  "glassClose": {
+    "file": "vidro-fechar.mp3",
+    "duration": 1.2,
+    "sampleRate": 24000,
+    "kind": "effect",
+    "bpm": null,
+    "peak": 0.44825,
+    "rms": 0.12,
+    "bytes": 15309,
+    "sha256": "afc7552e60995fdbb3a25cb3b9908c2d55448dd7dbc43bc207176b8917d3df79"
+  },
+  "shutterOpen": {
+    "file": "metal-subir.mp3",
+    "duration": 1.8,
+    "sampleRate": 24000,
+    "kind": "effect",
+    "bpm": null,
+    "peak": 0.4165,
+    "rms": 0.12,
+    "bytes": 22509,
+    "sha256": "2dc4bf0ea76491ac07156131aef6dcb7cb26b0b9495b7eab179dcad2ba7c31a5"
+  },
+  "shutterClose": {
+    "file": "metal-descer.mp3",
+    "duration": 1.8,
+    "sampleRate": 24000,
+    "kind": "effect",
+    "bpm": null,
+    "peak": 0.45822,
+    "rms": 0.12,
+    "bytes": 22509,
+    "sha256": "59cc637e79e46863db3c29b42f1b35f091cb2d95b97d98da03bd8a2604cace2c"
+  },
+  "motorIdle": {
+    "file": "motor-marcha-lenta.mp3",
+    "duration": 2,
+    "sampleRate": 24000,
+    "kind": "effect",
+    "bpm": null,
+    "peak": 0.27813,
+    "rms": 0.12,
+    "bytes": 25101,
+    "sha256": "8254b37333b70bc34b9975862a91fcc1f469d388309b08e81ab70448fbf38ec8"
+  },
+  "motorDrive": {
+    "file": "motor-aceleracao.mp3",
+    "duration": 2,
+    "sampleRate": 24000,
+    "kind": "effect",
+    "bpm": null,
+    "peak": 0.34928,
+    "rms": 0.12,
+    "bytes": 25101,
+    "sha256": "79c1d49d9c1fcf64bf508af2c303651f16631dd81a4be2c2312c47b994e4636d"
+  },
+  "motorHorn": {
+    "file": "motor-buzina.mp3",
+    "duration": 1,
+    "sampleRate": 24000,
+    "kind": "effect",
+    "bpm": null,
+    "peak": 0.2196,
+    "rms": 0.12,
+    "bytes": 13005,
+    "sha256": "a976a4d94dc636572a2b61fc53cdb9460f39341e1d32a29ef0c63d29dc3b2267"
+  }
+}
