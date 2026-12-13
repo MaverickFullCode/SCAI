@@ -99,7 +99,7 @@
       let cameraPointer = null, lastX = 0;
       document.addEventListener('keydown', event => {
         const key = event.key.toLowerCase();
-        if (['w','s','a','d','arrowup','arrowdown','arrowleft','arrowright','e','q','f','c',' '].includes(key)) {
+        if (['w','s','a','d','arrowup','arrowdown','arrowleft','arrowright','e','q','f','c','shift',' '].includes(key)) {
           if (['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName)) return;
           event.preventDefault();
         }
@@ -509,7 +509,8 @@
       if(this.keys.arrowleft)this.yaw+=dt*1.65;if(this.keys.arrowright)this.yaw-=dt*1.65;
       // Recompute from the current camera on every frame, even if the finger stays still.
       const yaw=this.yaw,stick=this.joystick,stickDir=stick?stick.angle-yaw:0;
-      let speed=dt*(this.keys.c?7.2:3.6),dx=0,dz=0;
+      const runHeld=!!(this.keys.c||this.keys.shift);
+      let speed=dt*(runHeld?7.2:3.6),dx=0,dz=0;
       if(stick){dx=Math.sin(stickDir);dz=-Math.cos(stickDir);speed*=stick.power;}
       else{
         if(this.keys.w||this.keys.arrowup){dx-=Math.sin(yaw);dz-=Math.cos(yaw)}
@@ -524,7 +525,7 @@
         const movedX=this.player.x-startX,movedZ=this.player.z-startZ;
         const distanceMoved = Math.hypot(movedX,movedZ);
         if(distanceMoved>(stick?.000001:.001)){
-          this.walking=true;this.running=!!this.keys.c;
+          this.walking=true;this.running=runHeld;
           this.walkDistance+=distanceMoved;
           if(!stick)this.player.dir=Math.atan2(movedX,-movedZ);
         }}
