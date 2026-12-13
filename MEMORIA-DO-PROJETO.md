@@ -210,3 +210,5 @@ A estrutura esperada existe (`SCAI.html`, estilos/scripts centrais, `engine3d.js
 - Na **Versão Alfa 0.6.1**, Shift mantido junto com movimento serve como alternativa para correr a pé; C continua ativo para corrida e mantém os demais usos, incluindo a buzina na empilhadeira. Instruções, menu e cache acompanham a versão. O autor autorizou o commit no GitHub da ramificação `codex/teste-nova-implementacao`; sem alteração ou integração à main.
 
 - Na **Versão Alfa 0.6.2**, as animações de sentar/levantar e entrar/sair da empilhadeira têm o dobro da velocidade: durações de pose e alinhamento reduzidas pela metade e deslocamento de aproximação/saída duplicado. Cache, menu e documentação atualizados; commit solicitado no GitHub na ramificação atual.
+
+- Ajuste incremental ainda dentro da **Versão Alfa 0.6.2**: a pedido do autor, as animações de sentar/levantar e embarcar/desembarcar foram desaceleradas em cerca de 25% em relação à revisão anterior. Identificação e números da versão permanecem 0.6.2; refinamento publicado na ramificação, sem mudança na main.

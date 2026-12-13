@@ -229,13 +229,13 @@
     updateVehicle(dt){
       const seat=this.vehicleSeat,v=this.forklift;if(!seat||!v)return;
       if(seat.phase==='approaching'){
-        if(this.followSeatPath(seat,dt,4,24)){seat.phase='boarding';seat.elapsed=0;seat.moving=false;seat.turnStart=this.player.dir;}
+        if(this.followSeatPath(seat,dt,3,18)){seat.phase='boarding';seat.elapsed=0;seat.moving=false;seat.turnStart=this.player.dir;}
       }else if(seat.phase==='driving'){
         const angle=v.angle,throttle=this.joystick?-this.joystick.y:Number(!!(this.keys.w||this.keys.arrowup))-Number(!!(this.keys.s||this.keys.arrowdown)),steering=this.joystick?this.joystick.x:Number(!!this.keys.d)-Number(!!this.keys.a);
         forkliftAPI.move(v,dt,throttle,steering,this.vehicleEnvironment());
         this.yaw-=v.angle-angle;const p=forkliftAPI.point(v,forkliftAPI.seatX,0);Object.assign(this.player,{...p,dir:Math.PI/2+v.angle});
       }else{
-        seat.elapsed+=dt;const t=Math.min(1,seat.elapsed/1.25),progress=seat.phase==='boarding'?t:1-t;
+        seat.elapsed+=dt;const t=Math.min(1,seat.elapsed/1.67),progress=seat.phase==='boarding'?t:1-t;
         Object.assign(seat,forkliftAPI.boarding(progress,seat.side));
         const p=forkliftAPI.point(v,forkliftAPI.seatX,seat.offsetZ);Object.assign(this.player,p);this.player.dir=seat.phase==='boarding'?turn(seat.turnStart,Math.PI/2+v.angle,ease(t/.12)):Math.PI/2+v.angle;
         if(t===1){if(seat.phase==='boarding'){seat.phase='driving';this.yaw=-(Math.PI/2+v.angle);}else this.vehicleSeat=null;this.keys={};}
@@ -392,22 +392,22 @@
       seat.elapsed+=dt;
       const c=seat.chair,anchor={x:c.x,z:c.z+c.facing*.035};
       if(seat.phase==='aligning'){
-        if(this.followSeatPath(seat,dt,4,24)){
+        if(this.followSeatPath(seat,dt,3,18)){
           if(seat.turnStart===undefined){seat.turnStart=this.player.dir;seat.turnTime=0;}
           seat.moving=false;seat.turnTime+=dt;
-          this.player.dir=turn(seat.turnStart,c.dir,ease(seat.turnTime/.13));
-          if(seat.turnTime>=.13){seat.phase='sitting';seat.elapsed=0;seat.front={x:this.player.x,z:this.player.z};}
+          this.player.dir=turn(seat.turnStart,c.dir,ease(seat.turnTime/.1733));
+          if(seat.turnTime>=.1733){seat.phase='sitting';seat.elapsed=0;seat.front={x:this.player.x,z:this.player.z};}
         }
       }else if(seat.phase==='sitting'){
         seat.moving=false;
-        const t=Math.min(1,seat.elapsed/.45),move=ease(t);
+        const t=Math.min(1,seat.elapsed/.6),move=ease(t);
         this.player.x=seat.front.x+(anchor.x-seat.front.x)*move;
         this.player.z=seat.front.z+(anchor.z-seat.front.z)*move;
         this.player.dir=c.dir;
         seat.blend=move;
         if(t===1)seat.phase='seated';
       }else if(seat.phase==='standing'){
-        const t=Math.min(1,seat.elapsed/.475),move=ease(t);
+        const t=Math.min(1,seat.elapsed/.633),move=ease(t);
         this.player.x=anchor.x+(seat.front.x-anchor.x)*move;
         this.player.z=anchor.z+(seat.front.z-anchor.z)*move;
         seat.blend=1-ease(t);
@@ -415,7 +415,7 @@
           seat.phase='leaving';seat.path=[...seat.approach.slice(0,-1).reverse(),seat.exit];seat.pathIndex=0;
         }
       }else if(seat.phase==='leaving'){
-        if(this.followSeatPath(seat,dt,4,24)){this.player.x=seat.exit.x;this.player.z=seat.exit.z;this.seating=null;}
+        if(this.followSeatPath(seat,dt,3,18)){this.player.x=seat.exit.x;this.player.z=seat.exit.z;this.seating=null;}
       }
     }
     canMove(x,z){
